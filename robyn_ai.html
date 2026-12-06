@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robyn Speaks First · Clickable prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* ---------- Design tokens (from the Figma mockups) ---------- */
+:root{
+  --ink:#1F1A2E;
+  --ink-2:#4A4560;
+  --muted:#6E6887;
+  --line:#E7E4EE;
+  --bg:#F5F4F8;
+  --card:#FFFFFF;
+  --purple:#4C4981;
+  --crimson:#9C2850;
+  --amber:#A8630B;
+  --pink-bg:#F8E6EE;
+  --green:#1E7A55;
+  --green-bg:#E3F3EB;
+  --grad:linear-gradient(90deg,#4C4981 0%,#9C2850 50%,#A8630B 100%);
+  --radius:16px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--crimson)}
+:focus-visible{outline:3px solid #7E79C9;outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Prototype guide bar ---------- */
+.guide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 24px;background:var(--grad);color:#fff;font-size:14px}
+.guide strong{font-weight:600;margin-right:4px}
+.guide button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.guide button:hover{background:rgba(255,255,255,.28)}
+.guide .num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--crimson);font-size:11px;font-weight:700;margin-right:6px}
+
+/* ---------- Top bar ---------- */
+.topbar{display:flex;align-items:center;gap:32px;height:60px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo svg{color:var(--crimson)}
+.nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+.nav button{background:none;border:none;padding:18px 10px;color:var(--ink-2);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.nav button[aria-current="page"]{color:var(--crimson);border-bottom-color:var(--crimson)}
+.robyn-pro{display:flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:6px 16px 6px 6px;background:var(--grad);color:#fff;font-weight:600;white-space:nowrap}
+.orb{width:28px;height:28px;border-radius:50%;background:conic-gradient(from 200deg,#4C4981,#9C2850,#E39A3B,#4C4981);display:grid;place-items:center;box-shadow:0 0 0 3px #fff inset;flex-shrink:0}
+.orb svg{width:13px;height:13px;color:#fff}
+.orb.lg{width:52px;height:52px;box-shadow:0 0 0 5px #fff inset}
+.orb.lg svg{width:22px;height:22px}
+
+/* ---------- Layout ---------- */
+.shell{display:flex;min-height:calc(100vh - 60px)}
+main{flex:1;min-width:0;padding:28px 32px 48px}
+.rail{width:76px;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:18px}
+.rail button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);padding:8px 4px;border-radius:12px;width:64px}
+.rail button.on{background:var(--pink-bg);color:var(--crimson)}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-head h1{margin:0;font-size:34px;letter-spacing:-.02em}
+.page-head p{margin:4px 0 0;color:var(--muted)}
+.chips{display:flex;gap:10px;align-items:center}
+.pill{border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500}
+.pill.sample{background:var(--pink-bg);color:var(--crimson)}
+.pill.date{background:#fff;border:1px solid var(--line);padding:8px 12px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-head h2{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+.card-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.badge{font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px;background:#EEEBF7;color:var(--purple)}
+.badge.c{background:var(--pink-bg);color:var(--crimson)}
+.badge.g{background:var(--green-bg);color:var(--green)}
+.badge.a{background:#FBEFD9;color:#8A5308}
+
+/* ---------- The "Why?" button that cycles its label ---------- */
+.why{position:relative;height:36px;border:none;border-radius:999px;background:var(--grad);color:#fff;font-weight:600;font-size:14px;padding:0 44px 0 16px;overflow:hidden;transition:width .45s cubic-bezier(.2,.8,.2,1);flex-shrink:0;box-shadow:0 4px 14px rgba(156,40,80,.25)}
+.why .label{position:absolute;left:16px;top:0;line-height:36px;white-space:nowrap;transform:translateX(110%);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.why .label.in{transform:none;opacity:1}
+.why .label.out{transform:translateX(-110%);opacity:0}
+.why .icon{position:absolute;right:8px;top:7px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--crimson);display:grid;place-items:center;font-size:13px;font-weight:700}
+.why .measure{visibility:hidden;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.why,.why .label{transition:none}}
+
+.chart svg{width:100%;height:auto;display:block}
+.chart-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap}
+.chart-foot b{font-size:22px}
+.chart-foot span{color:var(--muted);font-size:13px}
+
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:14px}
+.bar-row .track{height:9px;background:#F0EEF4;border-radius:9px;overflow:hidden}
+.bar-row .fill{height:100%;border-radius:9px;background:var(--crimson)}
+.bar-row .fill.p{background:var(--purple)}
+.bar-row b{text-align:right}
+.foot-note{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+
+.comments{display:flex;flex-direction:column}
+.comment{display:grid;grid-template-columns:130px 110px 1fr;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.comment:last-child{border-bottom:none}
+.comment time{color:var(--muted);font-size:13px}
+.comment .badge{text-align:center}
+
+.staff{display:flex;flex-direction:column;gap:10px}
+.staff div{display:grid;grid-template-columns:80px 1fr auto;gap:12px;align-items:center;font-size:14px}
+.staff span{color:var(--ink-2)}
+
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.topic{background:#F6F4F9;border-radius:12px;padding:12px 14px}
+.topic p{margin:0;font-size:13px;color:var(--ink-2)}
+.topic div{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.topic b{font-size:28px}
+
+/* ---------- Robyn panel ---------- */
+.scrim{position:fixed;inset:0;background:rgba(60,50,80,.32);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:linear-gradient(180deg,#F7E9EF 0%,#EEEAF6 60%,#ECEAF3 100%);border-radius:28px 0 0 28px;z-index:50;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:-10px 0 40px rgba(40,30,60,.18)}
+.panel.on{transform:none}
+@media (prefers-reduced-motion:reduce){.panel,.scrim{transition:none}}
+.panel-top{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 6px}
+.panel-top .new{background:none;border:none;color:var(--crimson);font-weight:600;font-size:16px}
+.panel-top .tools{display:flex;gap:4px}
+.panel-top .tools button{background:none;border:none;width:34px;height:34px;border-radius:8px;color:var(--ink-2);display:grid;place-items:center}
+.panel-top .tools button:hover{background:rgba(255,255,255,.6)}
+.chat{flex:1;overflow-y:auto;padding:10px 22px 16px;display:flex;flex-direction:column;gap:16px}
+.hello{display:flex;gap:14px;align-items:center;margin:8px 0 4px}
+.hello h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.hello p{margin:2px 0 0;color:var(--ink-2)}
+.week{background:#FBFAFD;border-radius:18px;padding:18px;border:2px solid transparent;background-image:linear-gradient(#FBFAFD,#FBFAFD),var(--grad);background-origin:border-box;background-clip:padding-box,border-box}
+.week .top{display:flex;justify-content:space-between;align-items:center}
+.week .top span{color:var(--ink-2)}
+.week .top b{font-size:30px}
+.week .top em{font-style:normal;color:var(--crimson);font-weight:600;font-size:15px;margin-left:4px}
+.week h3{font-size:16px;margin:10px 0 6px}
+.kv{display:flex;justify-content:space-between;padding:3px 0}
+.kv b{font-weight:600}
+.callout{background:#F1EFF5;border-radius:10px;padding:10px 12px;margin:10px 0;color:var(--ink-2)}
+.link{background:none;border:none;color:var(--crimson);font-weight:600;padding:0}
+.label-sm{font-weight:600;color:var(--ink-2);margin:4px 0 0}
+.suggest{display:flex;flex-direction:column;gap:8px}
+.suggest button{text-align:left;background:#FBFAFD;border:1px solid #DCD8E6;border-radius:12px;padding:11px 14px}
+.suggest button:hover{border-color:var(--crimson)}
+.suggest.grad button{border:1.5px solid transparent;background-image:linear-gradient(#FBFAFD,#FBFAFD),var(--grad);background-origin:border-box;background-clip:padding-box,border-box}
+.msg-user{align-self:flex-end;background:#FBFAFD;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:80%}
+.msg-bot{display:flex;gap:10px;align-items:flex-start}
+.msg-bot .orb{width:30px;height:30px}
+.msg-bot .body{flex:1;display:flex;flex-direction:column;gap:8px}
+.msg-bot .body p{margin:0}
+.quote{border-left:3px solid #D8C3CD;padding-left:10px;color:var(--ink-2);font-size:14px}
+.soft{background:#F1EFF5;border-radius:12px;padding:10px 12px;color:var(--ink-2);font-size:14px}
+.typing{display:flex;gap:5px;padding:8px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:#A99FC2;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+.follow{display:flex;flex-wrap:wrap;gap:8px}
+.follow button{background:#fff;border:1px solid var(--crimson);color:var(--crimson);border-radius:999px;padding:6px 12px;font-size:13px}
+.composer{margin:0 16px 12px;background:#F8F7FB;border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(60,50,90,.08)}
+.composer input{flex:1;border:none;background:none;font:inherit;padding:10px 0;min-width:0}
+.composer input:focus{outline:none}
+.composer:focus-within{box-shadow:0 0 0 3px #CFC8EA}
+.composer .auto{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:13px}
+.composer .send{border:none;background:none;padding:0}
+.panel-foot{padding:12px 22px 18px;background:rgba(240,238,246,.9);font-size:12px;color:var(--ink-2);border-radius:0 0 0 28px}
+.panel-foot b{color:var(--ink)}
+
+/* ---------- Mail view ---------- */
+.mail{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.inbox{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.inbox h2{margin:0;padding:16px 18px;font-size:20px;border-bottom:1px solid var(--line)}
+.inbox .group{padding:8px 18px;background:#F6F5F8;font-size:13px;font-weight:600;color:var(--ink-2)}
+.mail-item{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 18px}
+.mail-item.sel{background:#EEF1FB;box-shadow:inset 3px 0 0 #3F63C7}
+.mail-item small{float:right;color:var(--muted)}
+.mail-item .from{font-size:13px;font-weight:600;color:var(--ink-2)}
+.mail-item.sel .from{color:#2F55B8}
+.mail-item .subj{font-weight:600;margin-top:2px}
+.mail-item .pre{color:var(--muted);font-size:13px;margin-top:2px}
+.reader{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px;max-width:860px}
+.reader h1{margin:0;font-size:26px}
+.reader .meta{display:flex;align-items:center;gap:10px;margin:12px 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.reader .meta b{color:var(--ink);font-size:14px;display:block}
+.reader .meta .time{margin-left:auto}
+.reader .greet{font-size:19px;margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#F4F3F6;border-radius:14px;padding:12px 16px}
+.kpi span{color:var(--ink-2);font-size:14px}
+.kpi b{display:block;font-size:30px}
+.kpi em{font-style:normal;color:var(--crimson);font-size:16px;font-weight:600}
+.reader h3{margin:6px 0 6px;font-size:17px}
+.reader .kv{border-bottom:1px solid var(--line);padding:8px 0}
+.focus{background:#F4F3F6;border-radius:12px;padding:14px 16px;margin:16px 0}
+.cta{display:block;width:100%;text-align:left;border-radius:12px;padding:13px 18px;font-weight:600;font-size:16px;margin-bottom:10px;border:2px solid var(--crimson);background:#fff;color:var(--crimson)}
+.cta.primary{background:var(--crimson);color:#fff}
+.cta:hover{filter:brightness(.97)}
+.reader .small{color:var(--muted);font-size:13px}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.mail{grid-template-columns:1fr}}
+@media (max-width:720px){
+  main{padding:20px 16px}.rail{display:none}.topbar{gap:12px;padding:0 12px}
+  .robyn-pro .txt{display:none}.robyn-pro{padding:4px}
+  .comment{grid-template-columns:1fr;gap:4px}.bar-row{grid-template-columns:110px 1fr 28px}
+  .topics,.kpis{grid-template-columns:1fr}.card-head{flex-wrap:wrap}
+  .panel{border-radius:0}
+}
+</style>
+</head>
+<body>
+
+<!-- Prototype guide: quick ways into each part of the concept -->
+<div class="guide" role="region" aria-label="Prototype guide">
+  <strong>Robyn Speaks First · clickable prototype</strong>
+  <button data-go="why"><span class="num">1</span>Ask why on the dip</button>
+  <button data-go="open"><span class="num">2</span>Open Robyn</button>
+  <button data-go="hello"><span class="num">3</span>Say “hello”</button>
+  <button data-go="mail"><span class="num">4</span>Monday brief email</button>
+</div>
+
+<header class="topbar">
+  <a class="logo" href="#" data-view="dashboard" aria-label="resonate home">
+    <svg width="30" height="26" viewBox="0 0 30 26" fill="none" aria-hidden="true"><path d="M2 3h18v12H9l-5 4v-4H2z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 8h6v11h-2v4l-5-4h-8v-2" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    resonate
+  </a>
+  <nav class="nav" aria-label="Main">
+    <button data-view="dashboard" aria-current="page">Dashboard</button>
+    <button data-soon>Feedback</button>
+    <button data-soon>Reports</button>
+    <button data-soon>Segments</button>
+    <button data-soon>Locations</button>
+    <button data-view="mail">Emails</button>
+  </nav>
+  <button class="robyn-pro" data-open-robyn>
+    <span class="orb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 2.5L13 21z"/></svg></span>
+    <span class="txt">Robyn AI Pro</span>
+  </button>
+</header>
+
+<div class="shell">
+  <!-- ================= DASHBOARD ================= -->
+  <main id="view-dashboard">
+    <div class="page-head">
+      <div>
+        <h1>CX dashboard</h1>
+        <p>Chadstone · Store performance and customer feedback</p>
+      </div>
+      <div class="chips"><span class="pill sample">Sample data</span><span class="pill date">Nov 30 – Dec 6, 2026</span></div>
+    </div>
+
+    <div class="grid">
+      <!-- 01 NPS by day, with the Why button -->
+      <section class="card chart" aria-labelledby="c1">
+        <div class="card-head">
+          <div><h2 id="c1"><span class="badge">01</span>NPS by day</h2><p>This week · daily Net Promoter Score</p></div>
+          <button class="why" id="whyBtn" aria-label="Ask Robyn why my score dropped on Saturday">
+            <span class="measure" aria-hidden="true" id="whyMeasure">Why</span>
+            <span class="label in" aria-hidden="true">Why</span>
+            <span class="label" aria-hidden="true">Why did my score drop on Saturday</span>
+            <span class="label" aria-hidden="true">Ask Robyn</span>
+            <span class="icon" aria-hidden="true" id="whyIcon">?</span>
+          </button>
+        </div>
+        <svg viewBox="0 0 640 230" role="img" aria-label="NPS by day: Monday 35, Tuesday 32, Wednesday 40, Thursday 37, Friday 37, Saturday 18, Sunday 39">
+          <g font-size="12" fill="#6E6887">
+            <text x="8" y="24">60</text><text x="8" y="74">40</text><text x="8" y="124">20</text><text x="14" y="174">0</text>
+          </g>
+          <g stroke="#ECEAF1"><line x1="36" y1="20" x2="630" y2="20"/><line x1="36" y1="70" x2="630" y2="70"/><line x1="36" y1="120" x2="630" y2="120"/><line x1="36" y1="170" x2="630" y2="170"/></g>
+          <rect x="487" y="10" width="54" height="200" rx="8" fill="#F8E6EE"/>
+          <polyline points="60,82.5 150,90 240,70 330,77.5 420,77.5" fill="none" stroke="#4C4981" stroke-width="3"/>
+          <polyline points="420,77.5 514,125" fill="none" stroke="#9C2850" stroke-width="3"/>
+          <polyline points="514,125 604,72.5" fill="none" stroke="#4C4981" stroke-width="3"/>
+          <g fill="#fff" stroke="#4C4981" stroke-width="2.5">
+            <circle cx="60" cy="82.5" r="5"/><circle cx="150" cy="90" r="5"/><circle cx="240" cy="70" r="5"/><circle cx="330" cy="77.5" r="5"/><circle cx="420" cy="77.5" r="5"/><circle cx="604" cy="72.5" r="5"/>
+          </g>
+          <circle cx="514" cy="125" r="7" fill="#9C2850"/>
+          <g font-size="14" font-weight="700" fill="#4C4981" text-anchor="middle">
+            <text x="60" y="68">35</text><text x="150" y="76">32</text><text x="240" y="56">40</text><text x="330" y="63">37</text><text x="420" y="63">37</text><text x="514" y="110" fill="#9C2850">18</text><text x="604" y="58">39</text>
+          </g>
+          <g font-size="13" fill="#6E6887" text-anchor="middle">
+            <text x="60" y="196">Mon</text><text x="150" y="196">Tue</text><text x="240" y="196">Wed</text><text x="330" y="196">Thu</text><text x="420" y="196">Fri</text><text x="514" y="196" fill="#9C2850" font-weight="700">Sat</text><text x="604" y="196">Sun</text>
+          </g>
+        </svg>
+        <div class="chart-foot"><div><b>32</b> <span>Weekly NPS · 214 responses</span></div><span class="badge c">Saturday ↓ 19 pts vs Friday</span></div>
+      </section>
+
+      <!-- 02 What detractors are saying -->
+      <section class="card" aria-labelledby="c2">
+        <div class="card-head"><div><h2 id="c2"><span class="badge c">02</span>What detractors are saying</h2><p>Top themes from 41 detractors this week</p></div></div>
+        <div class="bars">
+          <div class="bar-row"><span>Checkout queues</span><div class="track"><div class="fill" style="width:100%"></div></div><b>14</b></div>
+          <div class="bar-row"><span>Staffing</span><div class="track"><div class="fill" style="width:64%"></div></div><b>9</b></div>
+          <div class="bar-row"><span>Stock availability</span><div class="track"><div class="fill" style="width:36%"></div></div><b>5</b></div>
+          <div class="bar-row"><span>Cleanliness</span><div class="track"><div class="fill" style="width:29%"></div></div><b>4</b></div>
+        </div>
+        <p class="foot-note">Counts are theme mentions; one response can mention several themes.</p>
+      </section>
+
+      <!-- 03 Latest comments -->
+      <section class="card" aria-labelledby="c3">
+        <div class="card-head"><div><h2 id="c3"><span class="badge">03</span>Latest comments</h2><p>Today and yesterday · newest first</p></div></div>
+        <div class="comments">
+          <div class="comment"><time>Today · 11:42 AM</time><span class="badge g">Promoter · 9</span><span>“Mia helped me find the right size straight away.”</span></div>
+          <div class="comment"><time>Today · 10:18 AM</time><span class="badge c">Detractor · 6</span><span>“The fitting rooms could have been cleaner this morning.”</span></div>
+          <div class="comment"><time>Yesterday · 4:36 PM</time><span class="badge c">Detractor · 5</span><span>“I waited 15 minutes at checkout and only one register was open.”</span></div>
+          <div class="comment"><time>Yesterday · 2:14 PM</time><span class="badge">Passive · 8</span><span>“Friendly service, but my size was out of stock.”</span></div>
+        </div>
+      </section>
+
+      <!-- 04 NPS by shift -->
+      <section class="card" aria-labelledby="c4">
+        <div class="card-head"><div><h2 id="c4"><span class="badge">04</span>NPS by time of day / shift</h2><p>This week · NPS and survey responses by shift</p></div></div>
+        <div class="bars">
+          <div class="bar-row"><span>Morning <small style="color:var(--muted)">n=64</small></span><div class="track"><div class="fill p" style="width:45%"></div></div><b>45</b></div>
+          <div class="bar-row"><span>Afternoon <small style="color:var(--muted)">n=86</small></span><div class="track"><div class="fill" style="width:21%"></div></div><b style="color:var(--crimson)">21</b></div>
+          <div class="bar-row"><span>Evening <small style="color:var(--muted)">n=64</small></span><div class="track"><div class="fill p" style="width:34%"></div></div><b>34</b></div>
+        </div>
+        <p class="foot-note"><span class="badge c">Lowest NPS</span> Afternoon · 24 points below morning</p>
+      </section>
+
+      <!-- 05 Staff shout-outs -->
+      <section class="card" aria-labelledby="c5">
+        <div class="card-head"><div><h2 id="c5"><span class="badge g">05</span>Staff shout-outs</h2><p>Staff named positively in this week’s comments</p></div></div>
+        <div class="staff">
+          <div><b>Mia</b><span>Helped customers find the right size</span><span class="badge g">7 positive mentions</span></div>
+          <div><b>Jordan</b><span>Recognised for quick, friendly checkout</span><span class="badge g">5 positive mentions</span></div>
+          <div><b>Alex</b><span>Checked stock and suggested alternatives</span><span class="badge g">3 positive mentions</span></div>
+        </div>
+      </section>
+
+      <!-- 06 Hot topics -->
+      <section class="card" aria-labelledby="c6">
+        <div class="card-head"><div><h2 id="c6"><span class="badge a">06</span>Hot topics</h2><p>All feedback · mentions vs previous week</p></div></div>
+        <div class="topics">
+          <div class="topic"><p>Queues &amp; wait times</p><div><b>23</b><span class="badge c">↑ 6</span></div></div>
+          <div class="topic"><p>Cleanliness</p><div><b>8</b><span class="badge c">↑ 2</span></div></div>
+          <div class="topic"><p>Stock</p><div><b>10</b><span class="badge g">↓ 3</span></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= MAIL (Monday brief) ================= -->
+  <main id="view-mail" hidden>
+    <div class="mail">
+      <div class="inbox">
+        <h2>Inbox</h2>
+        <div class="group">Today</div>
+        <button class="mail-item sel"><small>8:00 AM</small><div class="from">Resonate CX</div><div class="subj">Chadstone · Weekly CX summary</div><div class="pre">Saturday queues drove detractors.</div></button>
+        <div class="group">Earlier</div>
+        <button class="mail-item" data-soon><small>Nov 29</small><div class="from">Resonate CX</div><div class="subj">Chadstone · Weekly CX summary</div><div class="pre">Last week’s customer feedback.</div></button>
+        <button class="mail-item" data-soon><small>Nov 22</small><div class="from">Resonate CX</div><div class="subj">Chadstone · Weekly CX summary</div><div class="pre">What customers told us this week.</div></button>
+      </div>
+      <article class="reader" aria-labelledby="mailTitle">
+        <h1 id="mailTitle">Chadstone · Weekly CX summary</h1>
+        <div class="meta"><span class="orb" style="width:34px;height:34px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 2.5L13 21z"/></svg></span><div><b>Resonate CX</b>To: Sam</div><span class="time">Monday, 8:00 AM</span></div>
+        <p class="greet">Good morning Sam. Here’s what customers told Chadstone last week.</p>
+        <div class="kpis">
+          <div class="kpi"><span>NPS</span><b>32 <em>▼ 9</em></b></div>
+          <div class="kpi"><span>Responses</span><b>214</b></div>
+          <div class="kpi"><span>Detractors</span><b>41</b></div>
+        </div>
+        <h3>What detractors mentioned most</h3>
+        <div class="kv"><span>Long queues at checkout</span><b>14</b></div>
+        <div class="kv"><span>Not enough staff on the floor</span><b>9</b></div>
+        <div class="kv" style="border:none"><span>Items out of stock</span><b>5</b></div>
+        <div class="focus"><b>Focus this week:</b> Saturday afternoon had the most detractors, mostly about queues.</div>
+        <h3>Ask Robyn</h3>
+        <button class="cta primary" data-ask="Why did my score drop on Saturday?">Why did NPS drop on Saturday?</button>
+        <button class="cta" data-ask="Draft a summary for my team meeting">Draft my Monday team meeting summary</button>
+        <button class="cta" data-ask="Which staff did customers praise?">Which staff did customers praise?</button>
+        <p class="small">Each button opens Robyn with the answer ready.</p>
+      </article>
+    </div>
+  </main>
+
+  <aside class="rail" aria-label="Shortcuts">
+    <button class="on" data-view="dashboard"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</button>
+    <button data-open-robyn><span class="orb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 2.5L13 21z"/></svg></span>Robyn AI</button>
+  </aside>
+</div>
+
+<!-- ================= ROBYN PANEL ================= -->
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Robyn AI" aria-hidden="true">
+  <div class="panel-top">
+    <button class="new" id="newChat">+ New chat</button>
+    <div class="tools">
+      <button aria-label="History" data-soon><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+      <button aria-label="Close Robyn" id="closePanel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="composer" id="composer">
+    <label for="ask" class="sr">Ask Robyn</label>
+    <input id="ask" autocomplete="off" placeholder="Ask Robyn what you want to find…">
+    <span class="auto">Auto ▾</span>
+    <button type="button" class="send" id="sendBtn" aria-label="Send"><span class="orb" style="width:40px;height:40px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 2.5L13 21z"/></svg></span></button>
+  </div>
+  <div class="panel-foot"><b>Robyn can make mistakes. Check important info.</b><br>By using Robyn AI, you agree to our <a href="#" data-soon>Terms &amp; Conditions</a>.</div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== Helpers ===== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const orb = '<span class="orb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 2.5L13 21z"/></svg></span>';
+
+function toast(text){
+  const t = $('#toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/* ===== Views (Dashboard / Emails) ===== */
+function showView(name){
+  $('#view-dashboard').hidden = name !== 'dashboard';
+  $('#view-mail').hidden = name !== 'mail';
+  $$('.nav button').forEach(b => b.removeAttribute('aria-current'));
+  const nav = $(`.nav button[data-view="${name}"]`); if (nav) nav.setAttribute('aria-current', 'page');
+  $$('.rail button[data-view]').forEach(b => b.classList.toggle('on', name === 'dashboard'));
+  window.scrollTo({top: 0});
+}
+$$('[data-view]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); showView(b.dataset.view); }));
+$$('[data-soon]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); toast('Not part of this prototype'); }));
+
+/* ===== The "Why?" button: labels slide in one by one ===== */
+(function(){
+  const btn = $('#whyBtn'), labels = $$('.label', btn), measure = $('#whyMeasure'), icon = $('#whyIcon');
+  const icons = ['?', '?', '→'];
+  let i = 0;
+  function size(){ measure.textContent = labels[i].textContent; btn.style.width = (measure.offsetWidth + 60) + 'px'; }
+  size();
+  if (reduce) return;
+  setInterval(() => {
+    if (btn.matches(':hover, :focus-visible')) return;
+    const cur = labels[i];
+    cur.classList.remove('in'); cur.classList.add('out');
+    i = (i + 1) % labels.length;
+    const next = labels[i];
+    next.classList.remove('out'); void next.offsetWidth; next.classList.add('in');
+    icon.textContent = icons[i];
+    size();
+    setTimeout(() => cur.classList.remove('out'), 600);
+  }, 3000);
+  btn.addEventListener('click', () => openRobyn({ask: 'Why did my score drop on Saturday?', from: 'Asked from the NPS chart'}));
+})();
+
+/* ===== Robyn panel ===== */
+const panel = $('#panel'), scrim = $('#scrim'), chat = $('#chat');
+let lastFocus = null;
+
+function openRobyn({ask, from} = {}){
+  lastFocus = document.activeElement;
+  panel.classList.add('on'); scrim.classList.add('on'); panel.setAttribute('aria-hidden', 'false');
+  if (ask){ chat.innerHTML = ''; send(ask, from, true); }
+  else welcome();
+  setTimeout(() => $('#ask').focus(), reduce ? 0 : 350);
+}
+function closeRobyn(){
+  panel.classList.remove('on'); scrim.classList.remove('on'); panel.setAttribute('aria-hidden', 'true');
+  if (lastFocus) lastFocus.focus();
+}
+$$('[data-open-robyn]').forEach(b => b.addEventListener('click', () => openRobyn()));
+$('#closePanel').addEventListener('click', closeRobyn);
+scrim.addEventListener('click', closeRobyn);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('on')) closeRobyn(); });
+$('#newChat').addEventListener('click', welcome);
+
+/* Robyn opens with an answer, not a blank box */
+function welcome(){
+  chat.innerHTML = `
+    <div class="hello">${orb.replace('class="orb"','class="orb lg"')}<div><h2>Good morning, Sam</h2><p>Here’s your week at Chadstone so far</p></div></div>
+    <div class="week">
+      <div class="top"><span>NPS this week</span><b>32<em>▼ 9</em></b></div>
+      <h3>What detractors mentioned most</h3>
+      <div class="kv"><span>Long queues at checkout</span><b>14</b></div>
+      <div class="kv"><span>Not enough staff on the floor</span><b>9</b></div>
+      <div class="kv"><span>Items out of stock</span><b>5</b></div>
+      <div class="callout">Saturday afternoon had the most detractors this week.</div>
+      <button class="link" data-q="Show me the comments behind this">See the comments behind this →</button>
+    </div>
+    <p class="label-sm">Store managers often ask</p>
+    <div class="suggest">
+      <button data-q="What did customers say about my store yesterday?">What did customers say about my store yesterday?</button>
+      <button data-q="Why did my score drop on Saturday?">Why did my score drop on Saturday?</button>
+      <button data-q="Draft a summary for my team meeting">Draft a summary for my team meeting</button>
+    </div>`;
+  chat.scrollTop = 0;
+}
+
+/* Clicking any suggested question asks it */
+chat.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) send(b.dataset.q); });
+/* Send on Enter or on the send button (no <form>, so it also works inside sandboxed previews) */
+function sendTyped(){ const v = $('#ask').value.trim(); if (!v) return; $('#ask').value = ''; send(v); }
+$('#ask').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); sendTyped(); } });
+$('#sendBtn').addEventListener('click', sendTyped);
+
+function send(q, from, fast){
+  const u = document.createElement('div'); u.className = 'msg-user';
+  u.innerHTML = escapeHTML(q) + (from ? `<div style="font-size:12px;color:var(--muted);margin-top:3px">${from}</div>` : '');
+  chat.appendChild(u);
+  const t = document.createElement('div'); t.className = 'msg-bot';
+  t.innerHTML = orb + '<div class="body"><div class="typing" aria-label="Robyn is thinking"><i></i><i></i><i></i></div></div>';
+  chat.appendChild(t); chat.scrollTop = chat.scrollHeight;
+  setTimeout(() => { $('.body', t).innerHTML = reply(q); chat.scrollTop = chat.scrollHeight; }, reduce ? 50 : (fast ? 700 : 1100));
+}
+function escapeHTML(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const follow = qs => `<div class="follow">${qs.map(q => `<button data-q="${q}">${q}</button>`).join('')}</div>`;
+
+/* ===== Robyn's answers (sample data, matched by keywords) ===== */
+function reply(raw){
+  const q = raw.toLowerCase().trim();
+
+  // "hello", "help", "what can I ask?" → 3 personalised questions
+  if (/^(hi|hello|hey|hiya|yo|test|help|who are you|what is this|what can (i|you)|what should i ask|how do i use)/.test(q) || q.length < 4){
+    return `<p>Hi Sam, I’m Robyn. I read every piece of customer feedback for <b>Chadstone</b>, so you don’t have to.</p>
+      <p>Here are three things I can tell you right now:</p>
+      <div class="suggest grad">
+        <button data-q="What did customers say about my store yesterday?">What did customers say about my store yesterday?</button>
+        <button data-q="What are detractors mentioning most this week?">What are detractors mentioning most this week?</button>
+        <button data-q="Draft a summary for my team meeting">Draft a summary for my team meeting</button>
+      </div>
+      <div class="soft">I can also compare weeks, explain why your score moved and turn any answer into bullet points to share.</div>`;
+  }
+  if (/saturday|drop|why/.test(q) && !/last saturday/.test(q)){
+    return `<p><b>Saturday’s NPS fell to 18</b>, 19 points below Friday. Most of Saturday’s detractors came in the afternoon, and they mentioned:</p>
+      <div class="soft"><div class="kv"><span>Long queues at checkout</span><b>8</b></div><div class="kv"><span>Not enough staff on the floor</span><b>5</b></div><div class="kv"><span>Items out of stock</span><b>2</b></div></div>
+      <p class="quote">“I waited 15 minutes at checkout and only one register was open.”</p>
+      <p>Worth a look: an extra register on Saturday afternoons.</p>
+      ${follow(['Which shift was it?','Compare with last Saturday','Draft a note to my team'])}`;
+  }
+  if (/yesterday/.test(q)){
+    return `<p>Yesterday (Saturday) Chadstone got <b>31 responses</b> and an NPS of <b>18</b>, your lowest day this week.</p>
+      <p class="quote">“I waited 15 minutes at checkout and only one register was open.”</p>
+      <p class="quote">“Friendly service, but my size was out of stock.”</p>
+      ${follow(['Why did my score drop on Saturday?','Show me the comments behind this'])}`;
+  }
+  if (/detractor|mention|theme|complain/.test(q)){
+    return `<p>This week <b>41 detractors</b> left comments. The top themes:</p>
+      <div class="soft"><div class="kv"><span>Checkout queues</span><b>14</b></div><div class="kv"><span>Staffing</span><b>9</b></div><div class="kv"><span>Stock availability</span><b>5</b></div><div class="kv"><span>Cleanliness</span><b>4</b></div></div>
+      ${follow(['Why did my score drop on Saturday?','Draft a summary for my team meeting'])}`;
+  }
+  if (/draft|summary|meeting|note/.test(q)){
+    return `<p>Here’s a draft for your team meeting:</p>
+      <div class="soft"><b>Chadstone · last week</b><br>• NPS 32, down 9 on the week before (214 responses)<br>• Saturday afternoon was our toughest shift: queues and short staffing<br>• Shout-outs: Mia (7 mentions), Jordan (5), Alex (3)<br>• This week: open a second register on Saturday afternoons</div>
+      ${follow(['Make it shorter','Which staff did customers praise?'])}`;
+  }
+  if (/shorter/.test(q)){
+    return `<div class="soft">NPS 32 (down 9). Saturday afternoon queues hurt us. Thanks Mia, Jordan and Alex. Plan: second register on Saturdays.</div>`;
+  }
+  if (/staff|praise|shout/.test(q)){
+    return `<p>Customers named three of your team positively this week:</p>
+      <div class="soft"><div class="kv"><span>Mia · helped customers find the right size</span><b>7</b></div><div class="kv"><span>Jordan · quick, friendly checkout</span><b>5</b></div><div class="kv"><span>Alex · checked stock, suggested alternatives</span><b>3</b></div></div>
+      ${follow(['Draft a note to my team'])}`;
+  }
+  if (/shift|afternoon/.test(q)){
+    return `<p>The <b>afternoon shift</b> had the lowest NPS this week: <b>21</b>, against 45 in the morning and 34 in the evening. It also had the most responses (86).</p>`;
+  }
+  if (/last saturday|compare|last week/.test(q)){
+    return `<p>Last Saturday Chadstone scored <b>36</b>. This Saturday it was <b>18</b>. Queue mentions doubled, from 4 to 8.</p>`;
+  }
+  if (/comment/.test(q)){
+    return `<p class="quote">“I waited 15 minutes at checkout and only one register was open.” <br><small>Detractor · 5 · Saturday 4:36 PM</small></p>
+      <p class="quote">“The fitting rooms could have been cleaner this morning.” <br><small>Detractor · 6 · Today 10:18 AM</small></p>
+      <p class="quote">“Friendly service, but my size was out of stock.” <br><small>Passive · 8 · Saturday 2:14 PM</small></p>`;
+  }
+  return `<p>In this prototype I can answer a few questions about Chadstone. Try one of these:</p>
+    <div class="suggest grad">
+      <button data-q="Why did my score drop on Saturday?">Why did my score drop on Saturday?</button>
+      <button data-q="What are detractors mentioning most this week?">What are detractors mentioning most this week?</button>
+      <button data-q="Which staff did customers praise?">Which staff did customers praise?</button>
+    </div>`;
+}
+
+/* ===== Email buttons open Robyn with the answer ready ===== */
+$$('[data-ask]').forEach(b => b.addEventListener('click', () => { showView('dashboard'); openRobyn({ask: b.dataset.ask, from: 'From your Monday brief'}); }));
+
+/* ===== Guide bar shortcuts ===== */
+$$('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const g = b.dataset.go;
+  if (g === 'why'){ showView('dashboard'); closeRobyn(); setTimeout(() => { $('#whyBtn').scrollIntoView({block:'center'}); $('#whyBtn').focus(); toast('This button only appears when a chart dips. Click it.'); }, 50); }
+  if (g === 'open'){ showView('dashboard'); openRobyn(); }
+  if (g === 'hello'){ showView('dashboard'); openRobyn(); setTimeout(() => send('hello'), reduce ? 0 : 500); }
+  if (g === 'mail'){ closeRobyn(); showView('mail'); }
+}));
+</script>
+</body>
+</html>
