@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area Manager Dashboard – MVP prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F7F5; --card:#FFFFFF; --line:#DBE6E1; --ink:#14302A; --muted:#55655F;
+  --green:#125A4B; --green2:#277361; --mint:#62C0A5; --mintbg:#E4F3ED;
+  --rose:#D16E83; --rosedk:#992342; --rosebg:#FBEAF0; --gold:#FECB63; --sun:#FFF6E0; --brown:#704900; --grey:#9A9A9A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.45}
+a{color:var(--green)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+/* chrome */
+.top{display:flex;align-items:center;gap:24px;padding:9px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo svg{color:#992342}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{padding:6px 10px;font-size:13px;border-radius:8px;color:var(--ink);text-decoration:none}
+.nav a.on{background:var(--mintbg);color:var(--green);font-weight:600}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}
+.me span{width:28px;height:28px;border-radius:8px;background:var(--green);color:#fff;display:grid;place-items:center}
+.shell{display:flex;min-height:calc(100vh - 47px)}
+.rail{width:56px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:20px;flex:none}
+.rail a{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--green)}
+.rail a.on{background:var(--green);color:#fff}
+main{flex:1;min-width:0;padding:20px 26px 40px;max-width:1360px}
+.hello{color:var(--muted);font-size:13px}
+h1{font-size:24px;margin:2px 0 2px;letter-spacing:-.4px}
+.sub{color:var(--muted);font-size:12px}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.card h2{font-size:15px;margin:0;display:flex;align-items:center;gap:10px}
+.num{font-size:10px;font-weight:700;color:var(--green);background:var(--mintbg);border-radius:5px;padding:2px 6px}
+.hint{color:var(--muted);font-size:12px}
+.foot{border-top:1px solid var(--line);padding-top:9px;font-size:12.5px;margin-top:auto;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--green);font-weight:600;padding:0}
+.span3{grid-column:1/-1}.span2{grid-column:span 2}
+/* strip */
+.strip{background:var(--green);color:#fff;border-radius:14px;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 30px}
+.strip .num{background:rgba(255,255,255,.12);color:#fff}
+.strip h2{color:#fff}
+.strip .kpi{border-left:1px solid rgba(255,255,255,.25);padding-left:22px;display:flex;flex-direction:column;gap:2px}
+.strip .lab{font-size:12px;color:#D7F0E6}
+.strip .big{font-size:24px;font-weight:700;line-height:1.1}
+.strip .lose{color:#FFD5DF}
+.legend{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+/* reminders */
+.todo{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.todo input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.todo b{display:block}
+.todo small{color:var(--muted);font-size:12px}
+.todo.done b,.todo.done small{text-decoration:line-through;opacity:.55}
+.todo.none{border-bottom:0}
+.todo .open{background:none;border:0;padding:0;text-align:left;color:inherit}
+/* tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:10px;padding:8px 11px}
+.tile b{font-size:22px;display:block;line-height:1}
+.tile span{font-size:11.5px;font-weight:600}
+.t-lose{background:var(--rosedk);color:#fff}.t-watch{background:var(--sun);color:var(--brown);border:1px solid #E2C88F}
+.t-steady{background:#EFF2F1;color:#44514C}.t-up{background:var(--mintbg);color:var(--green)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.p-lose{background:var(--rosebg);color:var(--rosedk)}.p-watch{background:var(--sun);color:var(--brown)}.p-steady{background:#EFF2F1;color:#44514C}.p-up{background:var(--mintbg);color:var(--green)}
+.hbar{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.hbar span:first-child{width:130px;flex:none}
+.hbar .track{flex:1;height:8px;background:#F4E6EA;border-radius:6px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--rose);border-radius:6px}
+.hbar b{width:28px;text-align:right;color:var(--rosedk)}
+.quote{border-radius:8px;padding:7px 10px;font-size:12.5px}
+.q-bad{background:var(--rosebg);color:var(--rosedk)}.q-good{background:var(--mintbg);color:var(--green)}
+.btn{border:0;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;background:var(--gold);color:#3B2A00}
+.btn.ghost{background:var(--mintbg);color:var(--green)}
+.sections{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sec{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:12px}
+.sec b{display:block;margin-bottom:2px}
+.watch-list{font-size:12.5px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.watch-list dt{font-weight:700}.watch-list dd{margin:0}
+.svgtext{font-family:Inter,system-ui,sans-serif}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--green);color:#fff;text-align:left;padding:9px 12px;font-weight:600}
+td{padding:8px 12px;border-bottom:1px solid var(--line)}
+tr:nth-child(even) td{background:#F8FBFA}
+tr.hi td{background:var(--mintbg);font-weight:700}
+.back{display:inline-flex;gap:6px;align-items:center;font-weight:600;color:var(--green);text-decoration:none;margin-bottom:6px}
+.headline{background:var(--mintbg);color:var(--green);border-radius:10px;padding:10px 14px;font-weight:500}
+.report-item{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.report-item .num{height:max-content}
+.scroll{overflow-x:auto}
+.mvp{font-size:12px;font-weight:700;background:var(--green);color:#fff;border-radius:6px;padding:4px 8px}
+[hidden]{display:none!important}
+@media (max-width:1100px){.grid{grid-template-columns:1fr 1fr}.span3,.span2{grid-column:1/-1}.sections{grid-template-columns:1fr 1fr}.strip .kpi{border-left:0;padding-left:0}}
+@media (max-width:720px){.grid{grid-template-columns:1fr}.rail{display:none}main{padding:18px}.nav{display:none}.sections{grid-template-columns:1fr}}
+@media print{.top,.rail,.noprint{display:none!important}main{padding:0}body{background:#fff}}
+@media (prefers-reduced-motion:no-preference){.fill,.bar{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#dashboard" aria-label="resonate home"><svg width="26" height="23" viewBox="0 0 30 26" fill="none" aria-hidden="true"><path d="M2 3h18v12H9l-5 4v-4H2z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 8h6v11h-2v4l-5-4h-8v-2" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>resonate</a>
+  <nav class="nav" aria-label="Main"><a class="on" href="#dashboard">Dashboard</a><a href="#dashboard">Feedback</a><a href="#dashboard">Locations</a><a href="#dashboard">People</a></nav>
+  <div class="me"><span aria-hidden="true">A</span>Alex</div>
+</header>
+<div class="shell">
+<nav class="rail" aria-label="Shortcuts">
+  <a class="on" href="#dashboard" aria-label="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></a>
+  <a href="#report" aria-label="Weekly report"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></a>
+  <a href="#monthly" aria-label="Monthly view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+  <a href="#dashboard" aria-label="Profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+</nav>
+<main id="app">
+
+<!-- DASHBOARD -->
+<section id="v-dashboard" aria-label="Dashboard">
+  <div class="hello">Good morning, Alex · Monday 2 November</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div><h1>Regional NSW · 12 stores</h1><div class="sub">Last 8 weeks unless noted</div></div>
+    <a class="btn noprint" href="#report" style="text-decoration:none">Download weekly report</a>
+  </div>
+
+  <div class="grid">
+    <section class="strip span3" aria-label="How is my area doing?">
+      <div style="display:flex;align-items:baseline;gap:14px;flex-basis:100%;flex-wrap:wrap"><h2><span class="num">01</span>How is my area doing?</h2><div class="lab" style="color:#D7F0E6;font-size:12px">October · 457 responses</div></div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <svg width="68" height="68" viewBox="0 0 120 120" role="img" aria-label="October: 46% promoters, 26% passives, 28% detractors. NPS 18.">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#FECB63" stroke-width="16"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#62C0A5" stroke-width="16" stroke-dasharray="133 289" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#E68EA1" stroke-width="16" stroke-dasharray="81 289" stroke-dashoffset="-208" transform="rotate(-90 60 60)"/>
+          <text x="60" y="70" text-anchor="middle" font-size="30" font-weight="700" fill="#fff" class="svgtext">18</text>
+        </svg>
+        <div class="legend"><span><i class="dot" style="background:#62C0A5"></i>Promoters 46%</span><span><i class="dot" style="background:#FECB63"></i>Passives 26%</span><span><i class="dot" style="background:#E68EA1"></i>Detractors 28%</span></div>
+      </div>
+      <div class="kpi"><span class="lab">vs target 40</span><span class="big">−22</span><span class="lab">↓ 1 vs September</span></div>
+      <div class="kpi"><span class="lab">8-week status</span><span class="big lose" style="font-size:20px">▼▼ Losing strength</span><span class="lab">18 now vs 29 before</span></div>
+      <div class="kpi"><span class="lab">Followed up · Oct</span><span class="big">10%</span><span class="lab">13 of 128 unhappy customers</span></div>
+    </section>
+
+    <section class="card span2" aria-label="Your stores vs target">
+      <h2><span class="num">02</span>Your stores vs target</h2>
+      <div class="hint">NPS over the last 8 weeks · n = responses · dashed line = target 40 · click a store to open it</div>
+      <div class="scroll"><svg id="storeChart" viewBox="0 0 800 260" style="min-width:640px;width:100%" role="img" aria-label="Column chart of NPS over the last 8 weeks for all 12 stores against a target of 40"></svg></div>
+      <div class="foot"><span>All 12 stores are below 40. Rose bars mark stores losing strength: Dubbo, Tamworth and Orange.</span></div>
+    </section>
+
+    <section class="card" aria-label="This week: what needs you">
+      <h2><span class="num">03</span>This week · what needs you</h2>
+      <div class="hint">Tick when done, or open a reminder for the detail.</div>
+      <div id="todos"></div>
+    </section>
+
+    <section class="card" aria-label="My area by month">
+      <h2><span class="num">04</span>My area by month</h2>
+      <div class="hint">Monthly NPS, May–October · dashed = target 40</div>
+      <svg id="areaChart" viewBox="0 0 360 170" role="img" aria-label="Regional NSW NPS by month: May 22, June 38, July 34, August 24, September 19, October 18"></svg>
+      <div class="foot"><span>Down 4 months in a row</span><a class="link" href="#monthly">See the data →</a></div>
+    </section>
+
+    <section class="card" aria-label="Trend or blip?" style="grid-row:span 2">
+      <h2><span class="num">05</span>Trend or blip?</h2>
+      <div class="tiles">
+        <div class="tile t-lose"><b>3</b><span>▼▼ Losing strength · visit</span></div>
+        <div class="tile t-watch"><b>3</b><span>▼ Watch · check next week</span></div>
+        <div class="tile t-steady"><b>3</b><span>● Steady · no action</span></div>
+        <div class="tile t-up"><b>3</b><span>▲ Up this month · note it</span></div>
+      </div>
+      <div style="font-weight:700">Losing strength: before → last 8 weeks</div>
+      <svg id="dumbbell" viewBox="0 0 360 170" role="img" aria-label="Before and last 8 weeks: Dubbo 28 to minus 7, Tamworth 36 to 0, Orange 40 to 15"></svg>
+      <div class="hint">○ Before (May–early Sep) · ● Last 8 weeks</div>
+      <dl class="watch-list">
+        <dt style="color:var(--brown)">Watch</dt><dd>Albury · Lismore · Wagga Wagga</dd>
+        <dt>Steady</dt><dd>Bathurst · Port Macquarie · Newcastle</dd>
+        <dt style="color:var(--green)">Up</dt><dd>Gosford · Wollongong · Coffs Harbour</dd>
+      </dl>
+      <div class="foot" style="font-weight:400;font-size:12px;color:var(--muted)">Labels compare 8 weeks (about 70 responses) with the 18 weeks before, so one bad week never turns a store red.</div>
+    </section>
+
+    <section class="card" aria-label="Closing the loop">
+      <h2><span class="num">06</span>Closing the loop</h2>
+      <div class="hint">Unhappy customers followed up · October</div>
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-size:32px;font-weight:700;color:var(--rosedk);line-height:1">10%</span><span class="hint">13 of 128 · 4 within 2 days · 5.5 days on average</span></div>
+      <svg id="loopChart" viewBox="0 0 360 140" role="img" aria-label="Follow-up rate by month: May 22%, June 18%, July 19%, August 18%, September 18%, October 10%"></svg>
+      <div class="foot"><span>Most still waiting: Dubbo 20 · Bathurst 14 · Gosford 13 · Port Macquarie 13</span></div>
+    </section>
+
+    <section class="card" aria-label="What detractors are saying">
+      <h2><span class="num">07</span>What detractors are saying</h2>
+      <div class="hint">Top themes in 156 negative comments</div>
+      <div class="hbar"><span>Wait time</span><div class="track"><div class="fill" style="width:100%"></div></div><b>48</b></div>
+      <div class="hbar"><span>Staff availability</span><div class="track"><div class="fill" style="width:79%;opacity:.8"></div></div><b>38</b></div>
+      <div class="hbar"><span>Product availability</span><div class="track"><div class="fill" style="width:48%;opacity:.65"></div></div><b>23</b></div>
+      <div class="hbar"><span>Returns</span><div class="track"><div class="fill" style="width:31%;opacity:.5"></div></div><b>15</b></div>
+      <div class="quote q-bad">Most repeated: “Too slow at the counter, I almost left.” (17)</div>
+      <div class="quote q-good">Keep doing: “Great service from the staff.” (20)</div>
+    </section>
+
+    <section class="card span3" aria-label="Your Monday report is ready">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2><span class="num">08</span>Your Monday report is ready</h2><a class="btn" href="#report" style="text-decoration:none">Open and download PDF</a></div>
+      <div class="hint">Week of 25–31 October · built from this screen, so nothing is copied by hand on Sunday night</div>
+      <div class="sections">
+        <div class="sec"><b>1 · Area vs target</b>NPS 18, 22 below, ↓ 1 vs Sep</div>
+        <div class="sec"><b>2 · Needs attention</b>Dubbo, Tamworth, Orange, with reasons</div>
+        <div class="sec"><b>3 · Follow-ups</b>3 of 25 this week · 10% in October</div>
+        <div class="sec"><b>4 · Top complaint</b>Wait time (7 this week)</div>
+        <div class="sec"><b>5 · Improving</b>None yet · watch Gosford, Wollongong, Coffs Harbour</div>
+      </div>
+      <div class="foot"><span>Same 5 sections for every manager.</span></div>
+    </section>
+  </div>
+</section>
+
+<!-- STORE DETAIL -->
+<section id="v-store" aria-label="Store detail" hidden>
+  <a class="back" href="#dashboard">← Back to Regional NSW</a>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1 id="s-name"></h1>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px"><span id="s-pill" class="pill"></span><span id="s-line" style="font-size:14px"></span></div>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <section class="card"><h2>NPS by month</h2><svg id="s-chart" viewBox="0 0 520 220" role="img"></svg><div class="hint" id="s-chart-note"></div></section>
+    <section class="card"><h2>Close the loop · October</h2><div id="s-loop" style="font-size:38px;font-weight:700;color:var(--rosedk);line-height:1"></div><div id="s-loop-text" style="font-size:14px"></div><div class="hint" id="s-loop-2"></div></section>
+    <section class="card" style="grid-column:1/-1"><h2>What unhappy customers mention · last 8 weeks</h2><div id="s-topics" style="display:flex;flex-direction:column;gap:10px"></div><div id="s-quotes" style="display:flex;flex-wrap:wrap;gap:10px"></div></section>
+  </div>
+</section>
+
+<!-- MONTHLY -->
+<section id="v-monthly" aria-label="Monthly view" hidden>
+  <a class="back" href="#dashboard">← Close</a>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Regional NSW by month</h1><button class="btn noprint" onclick="window.print()">Download monthly summary</button></div>
+  <div class="card" style="margin-top:18px;gap:18px">
+    <div class="headline">Headline: Regional NSW has fallen for 4 months, from 38 in June to 18 in October. Wait time is the top complaint every month, and follow-ups dropped to 10%.</div>
+    <svg id="m-chart" viewBox="0 0 1000 260" role="img" aria-label="Regional NSW NPS by month against target 40: May 22, June 38, July 34, August 24, September 19, October 18"></svg>
+    <div class="scroll"><table>
+      <thead><tr><th>Month</th><th>NPS</th><th>vs last month</th><th>vs target 40</th><th>Responses</th><th>Top complaint</th><th>Followed up</th><th>Within 2 days</th></tr></thead>
+      <tbody>
+        <tr><td>May</td><td>22</td><td>–</td><td>18 below</td><td>454</td><td>Wait time (30)</td><td>25 of 112 (22%)</td><td>9</td></tr>
+        <tr><td>Jun</td><td>38</td><td>↑ 16</td><td>2 below</td><td>487</td><td>Wait time (18)</td><td>17 of 92 (18%)</td><td>9</td></tr>
+        <tr><td>Jul</td><td>34</td><td>↓ 4</td><td>6 below</td><td>437</td><td>Wait time (19)</td><td>16 of 85 (19%)</td><td>6</td></tr>
+        <tr><td>Aug</td><td>24</td><td>↓ 10</td><td>16 below</td><td>440</td><td>Wait time (21)</td><td>19 of 103 (18%)</td><td>3</td></tr>
+        <tr><td>Sep</td><td>19</td><td>↓ 5</td><td>21 below</td><td>420</td><td>Wait time (26)</td><td>19 of 104 (18%)</td><td>12</td></tr>
+        <tr class="hi"><td>Oct</td><td>18</td><td>↓ 1</td><td>22 below</td><td>457</td><td>Wait time (27)</td><td>13 of 128 (10%)</td><td>4</td></tr>
+      </tbody></table></div>
+    <div class="hint">An area gets about 450 responses a month, so its monthly NPS is reliable (about ±9). Top complaint counts are negative comments on that topic.</div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section id="v-report" aria-label="Weekly report" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap" class="noprint"><a class="back" href="#dashboard">← Back to dashboard</a><button class="btn" onclick="window.print()">Download PDF</button></div>
+  <div class="card" style="margin-top:12px;padding:24px 28px;gap:4px;max-width:900px">
+    <div style="color:var(--green);font-weight:600">Weekly store performance · 25–31 October 2026</div>
+    <h1 style="font-size:26px">Regional NSW · Alex, Area Manager</h1>
+    <div class="hint" style="font-size:13px;padding-bottom:10px;border-bottom:1px solid var(--line)">Built automatically from the dashboard. The 5 core sections are the same for every area manager.</div>
+    <div class="report-item"><span class="num">01</span><div><b style="font-size:15px">Area NPS vs target</b><div>October NPS 18, 22 below target, ↓ 1 vs September. Last 8 weeks: 18, down from 29 before (800 responses).</div></div></div>
+    <div class="report-item"><span class="num">02</span><div><b style="font-size:15px">Stores that need attention (real declines only)</b><div>Dubbo 28 → −7 · wait time<br>Tamworth 36 → 0 · staff availability, 9 unhappy customers not followed up<br>Orange 40 → 15 · staff availability</div></div></div>
+    <div class="report-item"><span class="num">03</span><div><b style="font-size:15px">Unhappy customers followed up</b><div>This week: 3 of 25 (1 within 2 days). October: 13 of 128 (10%), lowest since May.</div></div></div>
+    <div class="report-item"><span class="num">04</span><div><b style="font-size:15px">Top complaint this week</b><div>Wait time (7 comments), then product and staff availability (5 each).</div></div></div>
+    <div class="report-item" style="border-bottom:0"><span class="num">05</span><div><b style="font-size:15px">Improving stores</b><div>No store is gaining strength yet. Up this month, to watch: Gosford, Wollongong, Coffs Harbour.</div></div></div>
+  </div>
+</section>
+
+</main>
+</div>
+<script>
+const STORES={"Albury": {"format": "Mall", "months": [32, 48, 28, 30, 26, 8], "n_oct": 25, "nps8": 17, "n8": 48, "before": 33, "topics": [["Wait time", 3], ["Returns", 2], ["Cleanliness", 2]], "comments": [["Checkout took forever.", 1], ["Prices are too high compared with online.", 1]], "unhappy_oct": 8, "fu_oct": 4, "fu2_oct": 0, "status": "watch"}, "Bathurst": {"format": "Mall", "months": [16, 42, 39, 8, 11, 6], "n_oct": 51, "nps8": 12, "n8": 89, "before": 25, "topics": [["Wait time", 7], ["Online pickup", 5], ["Staff availability", 3]], "comments": [["Too slow at the counter, I almost left.", 2], ["Nobody knew where the pickup orders were.", 2]], "unhappy_oct": 16, "fu_oct": 2, "fu2_oct": 0, "status": "steady"}, "Coffs Harbour": {"format": "High street", "months": [27, 54, 60, 21, 27, 40], "n_oct": 25, "nps8": 33, "n8": 46, "before": 39, "topics": [["Product availability", 2], ["Wait time", 2], ["Returns", 2]], "comments": [["The item I wanted was out of stock again.", 2], ["Checkout took forever.", 1]], "unhappy_oct": 4, "fu_oct": 0, "fu2_oct": 0, "status": "up"}, "Dubbo": {"format": "Outlet", "months": [33, 16, 37, 20, 18, -22], "n_oct": 46, "nps8": -7, "n8": 89, "before": 28, "topics": [["Wait time", 10], ["Staff availability", 7], ["Cleanliness", 4]], "comments": [["Too slow at the counter, I almost left.", 4], ["Waited 15 minutes to be served.", 3]], "unhappy_oct": 21, "fu_oct": 1, "fu2_oct": 1, "status": "lose"}, "Gosford": {"format": "Mall", "months": [15, 40, 23, 19, 2, 33], "n_oct": 67, "nps8": 22, "n8": 107, "before": 24, "topics": [["Staff availability", 8], ["Product availability", 4], ["Wait time", 3]], "comments": [["Had to hunt for a staff member.", 3], ["No staff on the floor in the evening.", 3]], "unhappy_oct": 13, "fu_oct": 0, "fu2_oct": 0, "status": "up"}, "Lismore": {"format": "High street", "months": [24, 41, 46, 24, 40, 29], "n_oct": 49, "nps8": 27, "n8": 77, "before": 37, "topics": [["Wait time", 4], ["Staff availability", 3], ["Cleanliness", 1]], "comments": [["Too slow at the counter, I almost left.", 3], ["Boxes everywhere in the aisles.", 1]], "unhappy_oct": 11, "fu_oct": 0, "fu2_oct": 0, "status": "watch"}, "Newcastle": {"format": "Mall", "months": [12, 23, 29, 30, 32, 29], "n_oct": 28, "nps8": 31, "n8": 42, "before": 23, "topics": [["Product availability", 5], ["Pricing", 2], ["Returns", 1]], "comments": [["Ordered ahead and it was not on the shelf.", 2], ["My size was not available.", 1]], "unhappy_oct": 8, "fu_oct": 0, "fu2_oct": 0, "status": "steady"}, "Orange": {"format": "Outlet", "months": [28, 67, 39, 19, 12, 17], "n_oct": 35, "nps8": 15, "n8": 61, "before": 40, "topics": [["Staff availability", 4], ["Wait time", 2], ["Online pickup", 2]], "comments": [["The section was unattended when I came in.", 2], ["Click and collect order was not ready.", 2]], "unhappy_oct": 11, "fu_oct": 0, "fu2_oct": 0, "status": "lose"}, "Port Macquarie": {"format": "Outlet", "months": [16, 22, 24, 35, 16, 22], "n_oct": 49, "nps8": 19, "n8": 91, "before": 25, "topics": [["Wait time", 7], ["Product availability", 4], ["Staff availability", 4]], "comments": [["Nobody around to ask a question.", 2], ["Checkout took forever.", 2]], "unhappy_oct": 14, "fu_oct": 1, "fu2_oct": 0, "status": "steady"}, "Tamworth": {"format": "Mall", "months": [58, 21, 27, 42, 0, 0], "n_oct": 28, "nps8": 0, "n8": 56, "before": 36, "topics": [["Staff availability", 5], ["Wait time", 5], ["Returns", 2]], "comments": [["Had to hunt for a staff member.", 2], ["Too slow at the counter, I almost left.", 2]], "unhappy_oct": 10, "fu_oct": 1, "fu2_oct": 0, "status": "lose"}, "Wagga Wagga": {"format": "Mall", "months": [18, 37, 9, 39, 42, 24], "n_oct": 29, "nps8": 36, "n8": 53, "before": 26, "topics": [["Returns", 2], ["Staff availability", 2], ["Cleanliness", 1]], "comments": [["Was refused a return even with a receipt.", 2], ["Boxes everywhere in the aisles.", 1]], "unhappy_oct": 7, "fu_oct": 0, "fu2_oct": 0, "status": "watch"}, "Wollongong": {"format": "High street", "months": [-21, 33, 48, 4, 5, 28], "n_oct": 25, "nps8": 22, "n8": 41, "before": 17, "topics": [["Wait time", 3], ["Product availability", 1], ["Online pickup", 1]], "comments": [["Only one register open and a long line.", 2], ["Not enough stock for the sale.", 1]], "unhappy_oct": 5, "fu_oct": 4, "fu2_oct": 3, "status": "up"}};
+const ORDER=Object.entries(STORES).sort((a,b)=>a[1].nps8-b[1].nps8).map(e=>e[0]);
+const ST={lose:['▼▼ Losing strength','p-lose'],watch:['▼ Watch','p-watch'],steady:['● Steady','p-steady'],up:['▲ Up this month','p-up']};
+const fmt=v=>String(v).replace('-','−');
+const svgEl=(t,a,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const T=(x,y,s,o={})=>svgEl('text',{x,y,'font-size':o.size||12,'text-anchor':o.anchor||'middle',fill:o.fill||'#14302A','font-weight':o.w||400,class:'svgtext'},s);
+
+function storeChart(){
+  const s=document.getElementById('storeChart'); const y=v=>200-(v+10)*3.2; const n=ORDER.length; const step=760/n;
+  s.append(svgEl('line',{x1:20,x2:790,y1:y(40),y2:y(40),stroke:'#B8892B','stroke-dasharray':'6 5'}),T(22,y(40)-8,'Target 40',{anchor:'start',fill:'#704900',w:600}),svgEl('line',{x1:20,x2:790,y1:y(0),y2:y(0),stroke:'#C9D6D1'}));
+  ORDER.forEach((name,i)=>{const d=STORES[name];const cx=40+i*step+step/2-10;const top=Math.min(y(d.nps8),y(0));const h=Math.max(2,Math.abs(y(d.nps8)-y(0)));const lose=d.status==='lose';
+    const g=svgEl('g',{tabindex:0,role:'link','aria-label':`${name}: ${d.nps8}, ${d.n8} responses. Open store`,style:'cursor:pointer'});
+    g.append(svgEl('rect',{x:cx-17,y:top,width:34,height:h,rx:3,fill:lose?'#D16E83':'#9A9A9A'}));
+    g.append(T(cx,d.nps8>=0?y(d.nps8)-7:y(d.nps8)+15,fmt(d.nps8),{w:lose?700:500,fill:lose?'#992342':'#14302A'}));
+    const short=name==='Port Macquarie'?'Port Macq.':name==='Coffs Harbour'?'Coffs Hbr':name==='Wagga Wagga'?'Wagga':name;
+    g.append(T(cx,232,short,{w:600}),T(cx,248,'n='+d.n8,{size:11,fill:'#55655F'}));
+    g.addEventListener('click',()=>location.hash='#store/'+encodeURIComponent(name));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.hash='#store/'+encodeURIComponent(name)}});
+    s.append(g);});
+}
+function lineChart(id,vals,labels,o){
+  const s=document.getElementById(id); const W=o.w,Hh=o.h; const y=v=>o.top+(o.max-v)*(o.scale); const xs=vals.map((_,i)=>o.left+i*(W-o.left-o.right)/(vals.length-1));
+  s.append(svgEl('line',{x1:o.left-12,x2:W-o.right+12,y1:y(40),y2:y(40),stroke:'#B8892B','stroke-dasharray':'6 5'}),T(W-o.right+12,y(40)-8,'Target 40',{anchor:'end',fill:'#704900',w:600,size:o.fs}));
+  if(o.zero) s.append(svgEl('line',{x1:o.left-12,x2:W-o.right+12,y1:y(0),y2:y(0),stroke:'#D6DFDB'}));
+  s.append(svgEl('polyline',{points:vals.map((v,i)=>xs[i]+','+y(v)).join(' '),fill:'none',stroke:'#9A9A9A','stroke-width':3}));
+  vals.forEach((v,i)=>{const last=i===vals.length-1;const near=v>32;
+    s.append(svgEl('circle',{cx:xs[i],cy:y(v),r:last?6:5,fill:last?'#992342':'#8A8A8A'}),T(xs[i],near?y(v)+22:y(v)-12,fmt(v),{w:last?700:600,fill:last?'#992342':'#3D4A46',size:o.fs}),T(xs[i],Hh-6,labels[i],{fill:'#55655F',size:o.fs}));});
+}
+function dumbbell(){
+  const s=document.getElementById('dumbbell'); const x=v=>120+v*5.6;
+  s.append(svgEl('line',{x1:x(0),x2:x(0),y1:8,y2:140,stroke:'#D6DFDB'}),svgEl('line',{x1:x(40),x2:x(40),y1:8,y2:140,stroke:'#B8892B','stroke-dasharray':'4 4'}),T(x(0),160,'0',{fill:'#55655F'}),T(x(40),160,'Target 40',{fill:'#704900',w:600,anchor:'end'}));
+  [['Dubbo',28,-7,'Wait time'],['Tamworth',36,0,'Staff availability'],['Orange',40,15,'Staff availability']].forEach(([n,b,a,why],i)=>{const yy=28+i*48;
+    const g=svgEl('g',{tabindex:0,role:'link','aria-label':`Open ${n}`,style:'cursor:pointer'});
+    g.append(T(0,yy+2,n,{anchor:'start',w:700,size:14}),T(0,yy+17,why,{anchor:'start',fill:'#55655F',size:11}));
+    g.append(svgEl('line',{x1:x(a),x2:x(b),y1:yy,y2:yy,stroke:'#D16E83','stroke-width':3}),svgEl('circle',{cx:x(b),cy:yy,r:6,fill:'#fff',stroke:'#55655F','stroke-width':2}),svgEl('circle',{cx:x(a),cy:yy,r:6,fill:'#992342'}));
+    g.append(T(x(b)-(b===40?12:0),yy-11,b,{fill:'#55655F',size:11,anchor:b===40?'end':'middle'}),T(x(a),yy+20,fmt(a),{fill:'#992342',w:700,size:12}));
+    g.addEventListener('click',()=>location.hash='#store/'+n);g.addEventListener('keydown',e=>{if(e.key==='Enter')location.hash='#store/'+n});
+    s.append(g);});
+}
+function loopChart(){
+  const s=document.getElementById('loopChart'); const v=[22,18,19,18,18,10],m=['May','Jun','Jul','Aug','Sep','Oct'];
+  v.forEach((p,i)=>{const x=20+i*56,h=p*3.6,last=i===5;s.append(svgEl('rect',{x,y:105-h,width:42,height:h,rx:4,fill:last?'#D16E83':'#62C0A5'}),T(x+21,99-h,p+'%',{w:700,fill:last?'#992342':'#125A4B'}),T(x+21,126,m[i],{fill:'#55655F'}));});
+}
+const TODOS=[['Visit Dubbo','Losing strength · 20 unhappy customers not contacted','Dubbo'],['Call Tamworth’s manager','Losing strength: 36 → 0','Tamworth'],['Check staffing at Orange','Top complaint: staff availability','Orange'],['Coach all stores on follow-ups','Fell to 10% in October',null]];
+function todos(){
+  const box=document.getElementById('todos');
+  TODOS.forEach(([t,s,store],i)=>{const row=document.createElement('div');row.className='todo';
+    row.innerHTML=`<input type="checkbox" id="td${i}" aria-label="Mark done: ${t}"><div>${store?`<button class="open" data-s="${store}"><b>${t}</b><small>${s}</small></button>`:`<label for="td${i}"><b>${t}</b><small>${s}</small></label>`}</div>`;
+    row.querySelector('input').addEventListener('change',e=>row.classList.toggle('done',e.target.checked));
+    const b=row.querySelector('.open'); if(b) b.addEventListener('click',()=>location.hash='#store/'+encodeURIComponent(store));
+    box.append(row);});
+  const n=document.createElement('div');n.className='todo none';n.innerHTML='<span style="width:20px;text-align:center;flex:none">–</span><div><b>No action: Albury</b><small>Down 18 this month on 25 responses. Not a trend yet.</small></div>';box.append(n);
+}
+function showStore(name){
+  const d=STORES[name]; if(!d){location.hash='#dashboard';return}
+  document.getElementById('s-name').textContent=`${name} · ${d.format}`;
+  const p=document.getElementById('s-pill'); p.className='pill '+ST[d.status][1]; p.textContent=ST[d.status][0];
+  document.getElementById('s-line').textContent=`NPS ${fmt(d.nps8)} over the last 8 weeks (${d.n8} responses), was ${fmt(d.before)}`;
+  const c=document.getElementById('s-chart'); c.innerHTML=''; c.setAttribute('aria-label',`${name} NPS by month: `+d.months.map((v,i)=>['May','June','July','August','September','October'][i]+' '+v).join(', '));
+  const mn=Math.min(-30,...d.months),mx=Math.max(70,...d.months);
+  lineChart('s-chart',d.months,['May','Jun','Jul','Aug','Sep','Oct'],{w:520,h:220,left:40,right:30,top:20,max:mx,scale:160/(mx-mn),fs:11,zero:true});
+  document.getElementById('s-chart-note').textContent=`Dashed line = target 40 · grey line = 0 · Oct based on ${d.n_oct} responses. One month can swing a lot by chance; the status label uses 8 weeks.`;
+  document.getElementById('s-loop').textContent=`${d.fu_oct} of ${d.unhappy_oct}`;
+  document.getElementById('s-loop-text').textContent=d.unhappy_oct?`unhappy customers were contacted. ${d.unhappy_oct-d.fu_oct} are still waiting.`:'No unhappy customers in October.';
+  document.getElementById('s-loop-2').textContent=`${d.fu2_oct} contacted within 2 days.`;
+  const tp=document.getElementById('s-topics'); tp.innerHTML=''; const max=Math.max(1,...d.topics.map(t=>t[1]));
+  d.topics.forEach(([t,n],i)=>{tp.insertAdjacentHTML('beforeend',`<div class="hbar"><span>${t}</span><div class="track"><div class="fill" style="width:${n/max*100}%;opacity:${1-i*.2}"></div></div><b>${n}</b></div>`)});
+  const q=document.getElementById('s-quotes'); q.innerHTML=''; d.comments.forEach(([c,n])=>q.insertAdjacentHTML('beforeend',`<div class="quote q-bad">“${c}” (${n} ${n===1?'time':'times'})</div>`));
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)||'dashboard');
+  ['dashboard','store','monthly','report'].forEach(v=>document.getElementById('v-'+v).hidden=true);
+  if(h.startsWith('store/')){document.getElementById('v-store').hidden=false;showStore(h.slice(6))}
+  else if(['monthly','report'].includes(h)) document.getElementById('v-'+h).hidden=false;
+  else document.getElementById('v-dashboard').hidden=false;
+  document.querySelectorAll('.rail a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(h.startsWith('store/')?'dashboard':h)));
+  window.scrollTo(0,0);
+}
+storeChart();
+lineChart('areaChart',[22,38,34,24,19,18],['May','Jun','Jul','Aug','Sep','Oct'],{w:360,h:170,left:24,right:24,top:24,max:42,scale:3.2,fs:11});
+lineChart('m-chart',[22,38,34,24,19,18],['May','Jun','Jul','Aug','Sep','Oct'],{w:1000,h:260,left:50,right:50,top:30,max:42,scale:6,fs:15});
+dumbbell(); loopChart(); todos();
+window.addEventListener('hashchange',route); route();
+</script>
+</body>
+</html>
